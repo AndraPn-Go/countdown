@@ -88,6 +88,7 @@ html {
 /* 3D Perspective Stage & Cyber Grid Backdrop */
 .neon-stage {
   position: relative;
+  isolation: isolate;
   background:
     radial-gradient(circle at 18% 15%, rgba(var(--neon-1-rgb), 0.16), transparent 42%),
     radial-gradient(circle at 82% 20%, rgba(var(--neon-4-rgb), 0.15), transparent 45%),
@@ -96,11 +97,21 @@ html {
   perspective: 1200px;
 }
 
+.neon-grid-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1200px;
+}
+
 .neon-grid-floor {
   position: absolute;
   inset: auto -25% -18% -25%;
   height: 55vh;
   pointer-events: none;
+  will-change: transform;
   background-image:
     linear-gradient(to right, rgba(var(--neon-1-rgb), 0.2) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(var(--neon-4-rgb), 0.16) 1px, transparent 1px);
@@ -206,6 +217,7 @@ html {
   border-top: 2px solid rgba(var(--tone-rgb, var(--neon-1-rgb)), 0.9);
   box-shadow: inset 0 10px 26px rgba(var(--tone-rgb, var(--neon-1-rgb)), 0.36);
   animation: liquid-wave 5.2s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 .card-3d-neon::after {
@@ -222,6 +234,7 @@ html {
   transition-duration: 860ms;
   transition-delay: 55ms;
   animation: liquid-wave-reverse 6.6s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 .card-3d-neon:hover,
@@ -238,11 +251,13 @@ html {
 .card-3d-neon:hover::before,
 .card-3d-neon:focus-visible::before {
   top: -32%;
+  animation-play-state: running;
 }
 
 .card-3d-neon:hover::after,
 .card-3d-neon:focus-visible::after {
   top: -26%;
+  animation-play-state: running;
 }
 
 /* 3D Extruded Tactile Neon Button with Liquid Fill Hover */
@@ -292,6 +307,7 @@ html {
   );
   border-top: 2px solid rgba(var(--tone-rgb, var(--neon-1-rgb)), 0.95);
   animation: liquid-wave 3.8s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 .btn-3d-neon::after {
@@ -303,6 +319,7 @@ html {
   transition-duration: 580ms;
   transition-delay: 40ms;
   animation: liquid-wave-reverse 4.6s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 .btn-3d-neon:hover,
@@ -317,11 +334,13 @@ html {
 .btn-3d-neon:hover::before,
 .btn-3d-neon:focus-visible::before {
   top: -55%;
+  animation-play-state: running;
 }
 
 .btn-3d-neon:hover::after,
 .btn-3d-neon:focus-visible::after {
   top: -45%;
+  animation-play-state: running;
 }
 
 .btn-3d-neon:active {
@@ -363,8 +382,7 @@ html {
 }
 
 /* Hover di mana pun pada navbar (termasuk lelehan) memicu liquid fill pill */
-.navbar-melt:hover .navbar-pill,
-.navbar-melt:focus-within .navbar-pill {
+.navbar-melt:hover .navbar-pill {
   transform: translateY(-2px);
   border-color: rgba(var(--neon-1-rgb), 0.9);
   box-shadow:
@@ -374,14 +392,14 @@ html {
     0 0 32px rgba(var(--neon-1-rgb), 0.42);
 }
 
-.navbar-melt:hover .navbar-pill::before,
-.navbar-melt:focus-within .navbar-pill::before {
+.navbar-melt:hover .navbar-pill::before {
   top: -32%;
+  animation-play-state: running;
 }
 
-.navbar-melt:hover .navbar-pill::after,
-.navbar-melt:focus-within .navbar-pill::after {
+.navbar-melt:hover .navbar-pill::after {
   top: -26%;
+  animation-play-state: running;
 }
 
 .melt-drips {
@@ -392,6 +410,7 @@ html {
   height: 0;
   z-index: -1;
   pointer-events: none;
+  contain: layout style;
 }
 
 .melt-lip {
@@ -463,13 +482,11 @@ html {
   opacity: 0;
 }
 
-.navbar-melt:hover .melt-lip,
-.navbar-melt:focus-within .melt-lip {
+.navbar-melt:hover .melt-lip {
   height: 20px;
 }
 
-.navbar-melt:hover .melt-drip,
-.navbar-melt:focus-within .melt-drip {
+.navbar-melt:hover .melt-drip {
   height: calc(var(--h-hover) + 12px);
 }
 
@@ -499,6 +516,69 @@ html {
   100% {
     opacity: 0;
     transform: translateY(80px) scale(0.75);
+  }
+}
+
+/* White Flash Sweep Hover on Navbar Menu Text */
+.nav-link-flash {
+  position: relative;
+  color: var(--muted);
+  transition: color 280ms ease, filter 320ms ease;
+}
+
+.nav-link-flash[aria-current="page"] {
+  color: var(--neon-1);
+  filter: drop-shadow(0 0 8px rgba(var(--neon-1-rgb), 0.55));
+}
+
+.nav-link-flash:hover,
+.nav-link-flash:focus-visible {
+  color: transparent;
+  background-image: linear-gradient(
+    110deg,
+    var(--neon-1) 0%,
+    var(--neon-1) 35%,
+    rgba(255, 255, 255, 0.78) 44%,
+    #ffffff 48%,
+    #ffffff 52%,
+    rgba(255, 255, 255, 0.78) 56%,
+    var(--neon-1) 65%,
+    var(--neon-1) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-flash-sweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@keyframes text-flash-sweep {
+  0% {
+    background-position: 100% 0;
+    filter: drop-shadow(0 0 4px rgba(var(--neon-1-rgb), 0.45));
+  }
+  30% {
+    filter:
+      drop-shadow(0 0 6px rgba(255, 255, 255, 0.75))
+      drop-shadow(0 0 14px rgba(var(--neon-1-rgb), 0.75));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 8px #ffffff)
+      drop-shadow(0 0 18px #ffffff)
+      drop-shadow(0 0 32px rgba(255, 255, 255, 0.95));
+  }
+  70% {
+    filter:
+      drop-shadow(0 0 6px rgba(255, 255, 255, 0.8))
+      drop-shadow(0 0 16px rgba(var(--neon-1-rgb), 0.85));
+  }
+  100% {
+    background-position: 0% 0;
+    filter:
+      drop-shadow(0 0 5px rgba(255, 255, 255, 0.45))
+      drop-shadow(0 0 12px rgba(var(--neon-1-rgb), 0.7));
   }
 }
 
@@ -554,6 +634,19 @@ html {
 
   .animate-neon-pulse {
     animation: none;
+  }
+
+  .nav-link-flash {
+    transition: none;
+    animation: none;
+  }
+
+  .nav-link-flash:hover,
+  .nav-link-flash:focus-visible {
+    animation: none;
+    background: none;
+    color: var(--neon-1);
+    -webkit-text-fill-color: var(--neon-1);
   }
 
   html {
